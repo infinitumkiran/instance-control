@@ -7,8 +7,10 @@ module Control.Instances.Morph (GenMorph(..), DB, db, Morph, morph) where
 import Control.Instances.ShortestPath
 
 import Control.Monad.Identity
+import Control.Applicative
+import Control.Monad
 import Control.Monad.Trans.Maybe
-import Control.Monad.Trans.List
+import Control.Applicative.Lift
 import Data.Maybe
 import Data.Proxy
 
@@ -72,16 +74,16 @@ type family ToMorphRepo db where
 type DB = ConnectMorph_2m Maybe MaybeT
            :+: ConnectMorph_mt MaybeT
            :+: ConnectMorph Maybe []
-           :+: ConnectMorph_2m [] ListT
-           :+: ConnectMorph (MaybeT IO) (ListT IO)
+          --  :+: ConnectMorph_2m [] ListT
+          --  :+: ConnectMorph (MaybeT IO) (ListT IO)
            :+: NoMorph
 
 db :: DB
 db = ConnectMorph_2m (MaybeT . return)
        :+: ConnectMorph_mt (MaybeT . liftM Just)
        :+: ConnectMorph (maybeToList)
-       :+: ConnectMorph_2m (ListT . return)
-       :+: ConnectMorph (ListT . liftM maybeToList . runMaybeT)
+      --  :+: ConnectMorph_2m (ListT . return)
+      --  :+: ConnectMorph (ListT . liftM maybeToList . runMaybeT)
        :+: NoMorph
 
 -- | This class provides a way to construct the value-level transformations
